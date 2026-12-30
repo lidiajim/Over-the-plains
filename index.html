@@ -216,8 +216,7 @@ button:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
   items.forEach(function(it,i){
     var el=document.createElement("div");el.className="ph";
     el.dataset.i=i;
-    var n=document.createElement("span");n.className="n";n.textContent=i+1;el.appendChild(n);
-    stage.appendChild(el);it.el=el;it.n=n;
+    stage.appendChild(el);it.el=el;
     resizeItem(it);
   });
   // móvil/táctil: fotos más pequeñas, sin lente y de una en una (evita agotar la memoria de iOS)
@@ -347,22 +346,11 @@ button:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
     if(zi>=0){if(moved<8)closeZoom();return} // con la foto ampliada, un clic la cierra
     if(moved<8){
       var el=document.elementFromPoint(e.clientX,e.clientY),p=el&&el.closest&&el.closest(".ph");
-      if(p&&visible(+p.dataset.i)){
-        // doble toque (en táctil no llega "dblclick"): amplía la foto
-        var t=performance.now();
-        if(e.pointerType!=="mouse"&&t-lastTap<350&&Math.hypot(e.clientX-lastTX,e.clientY-lastTY)<40){lastTap=0;openZoom(+p.dataset.i);return}
-        lastTap=t;lastTX=e.clientX;lastTY=e.clientY;
-        setActive(+p.dataset.i);
-      }
+      // un clic (o un toque) sobre una foto la amplía
+      if(p&&visible(+p.dataset.i))openZoom(+p.dataset.i);
     }else setActive(nearest());
   });
   stage.addEventListener("pointercancel",function(){dragging=false;if(zi<0)setActive(nearest())});
-  // doble clic sobre una foto: la amplía
-  stage.addEventListener("dblclick",function(e){
-    if(zi>=0)return;
-    var el=document.elementFromPoint(e.clientX,e.clientY),p=el&&el.closest&&el.closest(".ph");
-    if(p)openZoom(+p.dataset.i);
-  });
 
   /* ---------- Cursor y paralaje ---------- */
   var blob=document.getElementById("blob"),dot=document.getElementById("dot");
